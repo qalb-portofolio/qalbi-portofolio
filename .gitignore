@@ -12,6 +12,11 @@ dist/
 .env
 .env.*
 !.env.example
+.dev.vars
+
+# Kunci akun layanan (jangan pernah di-commit)
+kunci-service-account.json
+*.service-account.json
 
 # Editor / OS
 .DS_Store

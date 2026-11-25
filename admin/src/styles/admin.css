@@ -1,0 +1,597 @@
+/* ==========================================================================
+   Admin: stylesheet tunggal (editorial monochrome).
+
+   Bahasa visual DIAMBIL dari situs portfolio agar panel terasa satu produk:
+     · kertas hangat  #F7F5F0 · tinta #111110 · muted #696861
+     · easing editorial cubic-bezier(.22,1,.36,1)
+     · tipografi Helvetica berat, tracking negatif pada judul.
+
+   ARAH: panel internal untuk SATU pemilik situs. Dibaca sebagai
+   ENERGY 1 / RHYTHM 2 / MOTION 1. Tenang, padat, tanpa dekorasi.
+
+   KEPUTUSAN KEDALAMAN (menggantikan glassmorphism menyeluruh):
+   Kaca dipakai HANYA pada dua permukaan yang benar-benar mengapung di atas
+   konten yang bergulir di belakangnya: `.sidebar` dan `.topbar`. Di sana blur
+   punya fungsi nyata (konten lewat di belakangnya). Semua permukaan lain
+   (`.card`, `.panel`, `.btn`, `.input`, `.toast`, `.gate-card`) SOLID dengan
+   garis rambut, sebab di dalamnya tidak ada apa pun untuk direfraksi, dan kaca
+   di sana hanya menurunkan kontras teks serta menambah biaya compositing.
+
+   Kedalaman dibangun dari garis + jarak + bobot huruf, bukan bayangan. Hanya
+   dua benda yang boleh mengangkat: dialog gate dan toast.
+
+   Tetap nol-dependensi runtime. Struktur: tokens → base → shell → komponen.
+   ========================================================================== */
+
+:root {
+  /* --- Palet editorial (identik dengan situs) --- */
+  --paper: #f7f5f0;
+  --ink: #111110;
+  --ink-soft: #3a3a37;
+  --muted: #696861;
+  --line: rgba(17, 17, 16, 0.09);
+  --line-strong: rgba(17, 17, 16, 0.14);
+
+  /* --- Permukaan kaca: HANYA untuk sidebar & topbar (lihat kepala file) --- */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: saturate(140%) blur(14px);
+
+  /* --- Permukaan solid untuk komponen di dalam kanvas --- */
+  --surface: #fffefb;
+  --surface-sunken: #f2efe8;
+
+  /* --- Sinyal status. Satu warna per makna, dipakai di badge & toast. --- */
+  --ok: #1f7a4d;
+  --danger: #b3341f;
+  --warn: #96601a;
+
+  /* --- Bentuk & gerak --- */
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  /* Kedalaman = garis, bukan bayangan. Satu bayangan untuk benda mengapung. */
+  --lift: 0 18px 48px rgba(17, 17, 16, 0.14);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.18s;
+
+  --space: 18px;
+  --font: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Latar: satu kertas hangat (identik dengan situs) + satu wash lembut di
+   belakang sidebar. Hanya sidebar & topbar yang blur, jadi hanya zona itu yang
+   butuh tekstur; sisa halaman tetap rata supaya teks berada di kontras penuh. */
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(760px 420px at 0% 0%, rgba(255, 244, 224, 0.85), transparent 70%),
+    radial-gradient(600px 380px at 100% 100%, rgba(232, 226, 214, 0.6), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Hormati preferensi sistem: matikan semua transisi non-esensial. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   SHELL. Sidebar kaca + kanvas konten. Grid dua kolom.
+   ========================================================================== */
+
+.shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
+  min-height: 100vh;
+  align-items: start;
+}
+
+/* ---------- Sidebar: satu dari dua permukaan kaca ---------- */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 14px;
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--line-strong);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-title { font-weight: 700; letter-spacing: -0.02em; }
+.brand-sub { color: var(--muted); font-size: 12px; }
+
+.nav-label {
+  padding: 14px 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-weight: 500;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.nav-item:hover { background: rgba(17, 17, 16, 0.05); }
+
+.nav-item.active {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.nav-item.active svg { opacity: 1; }
+.nav-item svg { opacity: 0.65; }
+
+/* ---------- Kanvas konten ---------- */
+
+.content { min-width: 0; display: flex; flex-direction: column; }
+
+/* Region konten: satu-satunya pemilik padding halaman. */
+.view-host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  width: 100%;
+  max-width: 1080px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.crumbs .sep { opacity: 0.5; }
+.crumbs .here { color: var(--ink); font-weight: 600; }
+.crumbs a:hover { color: var(--ink); }
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Judul view ---------- */
+
+.view-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+}
+
+.view-head h1 {
+  margin: 0;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.view-head .lede {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+.head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Kartu stats ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card:hover { border-color: var(--line-strong); }
+
+/* Satu kartu boleh jadi jangkar visual halaman: tinta penuh, tanpa gradien. */
+.card-accent {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.card-accent .card-label, .card-accent .card-sub { color: rgba(247, 245, 240, 0.66); }
+
+
+/* ---------- Panel ---------- */
+
+.panel {
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+
+.panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.panel-body { padding: 20px; }
+
+.notes { margin: 0; padding-left: 20px; color: var(--muted); }
+.notes li { margin: 6px 0; }
+
+/* ---------- Tabel ---------- */
+
+.table-wrap { overflow-x: auto; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.table th {
+  text-align: left;
+  padding: 13px 20px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table tbody tr { transition: background 0.2s var(--ease); }
+.table tbody tr:hover { background: rgba(255, 255, 255, 0.5); }
+.table tbody tr:last-child td { border-bottom: 0; }
+
+.thumb {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+}
+
+.row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- Field gambar & baris array ---------- */
+
+.img-field { display: grid; gap: 10px; }
+.img-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.hidden-file { display: none; }
+
+.img-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+
+.arr-wrap { display: grid; gap: 12px; }
+.arr-list { display: grid; gap: 10px; }
+
+.arr-row {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+}
+
+.arr-row-inner { display: flex; gap: 10px; align-items: flex-start; }
+.arr-row-inner .arr-cell { flex: 1; min-width: 0; }
+.arr-row-inner .btn-danger { flex: none; }
+
+/* ---------- Tombol ---------- */
+
+/* Tombol: solid, aksen tinta. Hover mengubah warna, bukan posisi. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.btn:hover { background: var(--surface-sunken); }
+.btn:active { background: var(--surface-sunken); }
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn-primary:hover { background: #2a2a27; }
+
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: rgba(17, 17, 16, 0.06); }
+
+.btn-danger { color: var(--danger); border-color: rgba(179, 52, 31, 0.32); background: var(--surface); }
+.btn-danger:hover { background: rgba(179, 52, 31, 0.07); }
+
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-sm { padding: 6px 11px; font-size: 13px; }
+
+/* Fokus selalu terlihat: navigasi keyboard bukan warga kelas dua. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Form ---------- */
+
+.form { display: grid; gap: 18px; }
+
+.field { display: grid; gap: 7px; }
+
+.field label, .field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(17, 17, 16, 0.06);
+  color: var(--ink-soft);
+}
+.badge-ok { background: rgba(31, 122, 77, 0.12); color: var(--ok); }
+.badge-warn { background: rgba(150, 96, 26, 0.14); color: var(--warn); }
+.badge-danger { background: rgba(179, 52, 31, 0.12); color: var(--danger); }
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty .empty-ico { font-size: 34px; opacity: 0.5; }
+.empty strong { color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 50;
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: var(--lift);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.toast-in { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-ok { background: var(--ok); }
+.toast-err { background: var(--danger); }
+
+/* ---------- Gerbang login ---------- */
+
+.gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+/* Dialog yang benar-benar mengapung: satu dari dua benda ber-bayangan. */
+.gate-card {
+  width: min(400px, 100%);
+  padding: 32px 28px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--lift);
+}
+
+.gate-card .brand-mark { width: 44px; height: 44px; font-size: 17px; margin-bottom: 18px; }
+.gate-card h1 { margin: 0 0 6px; font-size: 25px; font-weight: 700; letter-spacing: -0.03em; }
+.gate-card p.sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+.gate-card .form { gap: 14px; }
+.gate-card .btn { width: 100%; padding: 11px; }
+
+/* ---------- Kerangka loading (skeleton) ---------- */
+
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(17,17,16,0.05) 25%, rgba(17,17,16,0.09) 37%, rgba(17,17,16,0.05) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+
+  /* Sidebar jadi baris atas yang menempel; tetap kaca, tetap menempel di tepi. */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-strong);
+    z-index: 20;
+  }
+
+  .sidebar .brand { border-bottom: 0; margin: 0; padding: 4px 8px; flex: 1; }
+  .nav-label { display: none; }
+  .sidebar-foot { margin: 0; padding: 0; border: 0; }
+  .nav-item { padding: 8px 11px; }
+  .nav-item .nav-txt { display: none; }
+
+  .topbar { padding: 12px 16px; }
+  .view-host { padding: 18px 16px 40px; }
+  .cards { grid-template-columns: 1fr; }
+  .card-count { font-size: 30px; }
+}
+
+.field .hint, .field-hint { color: var(--muted); font-size: 12px; }
+
+.input, .textarea, .select {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.input::placeholder, .textarea::placeholder { color: #a9a69e; }
+
+.input:focus, .textarea:focus, .select:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+.select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 38px; }
+
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+
+.card-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.card-count {
+  margin: 12px 0 4px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.card-sub { color: var(--muted); font-size: 13px; }
+
+.link { color: var(--ink); font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line-strong); }
+.link:hover { border-color: var(--ink); }
+
+.nav-ico {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.sidebar-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+::selection { background: rgba(17, 17, 16, 0.12); }

@@ -1,0 +1,15 @@
+# ⚠️ RAHASIA — file ini TIDAK boleh di-commit ke git.
+#
+# Isi file ini dengan kunci service account Anda (untuk uji lokal / Jalur A).
+#
+# CARA MENGISI:
+#   1. Buka file `kunci-service-account.json` (hasil Langkah 1) dengan Notepad.
+#   2. Salin SELURUH isinya.
+#   3. Tempel ke bawah tanda `=` pada baris di bawah ini.
+#      PENTING: harus SATU BARIS. JSON asli punya banyak baris —
+#      hapus semua 'enter' sehingga menjadi satu baris panjang.
+#
+# Bentuk akhirnya kira-kira:
+# GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"...", ...}
+#
+GOOGLE_SERVICE_ACCOUNT_JSON=ISI_DENGAN_KUNCI_ANDA_SATU_BARIS

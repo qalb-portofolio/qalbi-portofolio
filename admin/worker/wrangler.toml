@@ -1,0 +1,58 @@
+# ============================================================================
+# TAHAP 1–5 SELESAI (ringkas)
+# ----------------------------------------------------------------------------
+# 1. admin/dashboard/ DIHAPUS — panel lama dipindah ke admin/src (Vite).
+# 2. Adapter HTTP: admin/src/lib/http.ts + createHttpAdapter di adapters.ts.
+#    Login + token + penanganan 401 terpusat.
+# 3. Backend /content/*: admin/worker/src/content.ts + migrasi 0002_content.sql.
+#    CRUD koleksi + objek tunggal Site. Bentuk data = JSON (ikuti @data/types).
+# 4. Editor lanjutan: field array/credits/gambar di admin/src/views/editor.ts
+#    + komponen admin/src/lib/imageField.ts.
+# 5. Terbit: admin/scripts/terbitkan.mjs (D1 → src/data/*.ts), penulisan atomik.
+#
+# CATATAN PENTING (aset): folder [assets] TIDAK boleh bernama "public".
+# Wrangler mengabaikannya sebagai folder aset default → 404 terus. Kita pakai
+# "www" (hasil `npm run build` di admin/).
+# ============================================================================
+
+name = "portfolio-admin-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# Worker sekaligus menyajikan panel admin (hasil build Vite di worker/www).
+# Dengan begini, alamat panel = alamat Worker → tidak perlu isi manual.
+#
+# PENTING: folder aset TIDAK boleh bernama "public" — wrangler mengabaikan nama
+# itu (dianggap folder aset default) sehingga [assets] selalu 404.
+[assets]
+directory = "www"
+binding = "ASSETS"
+
+# Untuk Tahap 0/1 kita belum pakai D1. D1 ditambahkan di Tahap 2 (kurasi).
+
+# Supaya bisa diakses dari HP di jaringan Wi-Fi yang sama (bukan cuma 127.0.0.1).
+[dev]
+ip = "0.0.0.0"
+
+# Database D1 untuk menyimpan kurasi (rating, urutan, sampul).
+# Untuk pengembangan lokal, Wrangler memakai database tiruan di komputer Anda
+# (tidak perlu akun). database_id diisi NANTI saat mau deploy ke cloud.
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-admin-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+preview_database_id = "local"
+
+[vars]
+# GANTI dengan ID folder `Portfolio Admin` di Google Drive Anda.
+# Ambil dari URL: https://drive.google.com/drive/folders/<ID_INI>
+DRIVE_ROOT_FOLDER_ID = "1NC8dNGSZ9er4ba5zT760EaAxTVhExMvV"
+
+# Password dashboard (untuk login). GANTI dengan kata sandi Anda sendiri.
+# Ini demo lokal — untuk produksi yang aman, pakai metode lebih kuat.
+ADMIN_PASSWORD = "admin123"
+
+# CATATAN: GOOGLE_SERVICE_ACCOUNT_JSON TIDAK ditulis di sini.
+# Itu rahasia — untuk lokal disimpan di .dev.vars, untuk produksi lewat
+# `wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON`.
+

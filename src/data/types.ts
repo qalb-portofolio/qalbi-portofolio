@@ -84,13 +84,8 @@ export interface Documentary {
   hero: MediaAsset;
   description: string;
   location: string;
-  /** Spec §5.4: dihitung otomatis dari video; "" bila video belum dilampirkan. */
-  duration: string;
   roles: string;
-  fieldNotes: string;
-  documentationFocus: readonly string[];
   credits: readonly Credit[];
-  /** Spec §5.4: photo grid dikunci pada 6 foto. */
   gallery: readonly GalleryPhoto[];
 }
 

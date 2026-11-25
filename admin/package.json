@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-admin",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Admin panel (frontend scaffold) untuk portfolio Qalbi Qadrianto. Konsumsi data adapter dari ../src/data.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "api": "npm --prefix worker run dev",
+    "db:migrate": "npm --prefix worker exec -- wrangler d1 migrations apply portfolio-admin-db --local",
+    "terbitkan": "node scripts/terbitkan.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^5.4.0"
+  }
+}

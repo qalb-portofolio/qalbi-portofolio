@@ -1,0 +1,9 @@
+# Jangan commit rahasia.
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+
+# Hasil build panel (dibuat ulang dengan `npm run build`).
+www/
+
