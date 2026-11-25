@@ -1,12 +1,59 @@
 import type { Documentary } from './types';
-export const documentaries: readonly Documentary[] = ['Kembali ke Alam Pertanian', 'Suara Pesisir', 'Ruang Hidup Bersama'].map((title, i) => ({
-  id: `d${i + 1}`, slug: ['kembali-ke-alam', 'suara-pesisir', 'ruang-hidup'][i], title,
-  subtitle: i === 0 ? 'Saparuddin' : 'Community field documentation',
-  hero: { video: ['https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'https://www.youtube.com/watch?v=jNQXAC9IVRw', 'https://www.youtube.com/watch?v=ScMzIvxBSi4'][i] || '', poster: `/media/documentary/documentary-${i + 1}.svg` },
-  description: 'Dokumentasi tentang pengetahuan lokal, kehidupan masyarakat, dan perjuangan menjaga ruang hidup. Konten dummy untuk pengembangan frontend.',
-  location: i === 0 ? 'Desa Bajiminasa, Sulawesi Selatan' : 'Sulawesi Selatan', duration: '', roles: 'Documentary Filmmaker (Director, Cinematographer, Editor)',
-  fieldNotes: 'Percakapan dan pengamatan lapangan menjadi dasar untuk memahami hubungan masyarakat dengan tanah dan lingkungan. Narasi ini adalah data sementara yang akan diganti melalui admin.',
-  documentationFocus: i === 0 ? ['Praktik pertanian organik murni bebas zat sintetis', 'Kearifan astronomi dan kalender tradisional penanaman', 'Resiliensi komunitas agraria akar rumput'] : ['Pengetahuan lokal dan perubahan lingkungan', 'Penghidupan dan pengalaman masyarakat', 'Inisiatif kolektif menjaga ruang hidup'],
-  credits: [{ role: 'Director & Cinematographer', name: 'Qalbi Qadrianto' }, { role: 'Editor', name: 'Qalbi Qadrianto' }, { role: 'Production Partner', name: 'Balang Institute' }],
-  gallery: Array.from({ length: 6 }, (_, j) => ({ src: `/media/documentary/documentary-${i + 1}-${j + 1}.svg`, alt: `${title} — dummy field photograph ${j + 1}` })),
-}));
+
+/**
+ * Konten documentary dari arsip Balang Institute.
+ * Poster & still diambil dari film/foto aslinya (bukan dummy).
+ * `hero.video` sengaja "" sampai link YouTube/Instagram tersedia; carousel
+ * memakai poster lokal dan tidak membuat URL palsu.
+ */
+export const documentaries: readonly Documentary[] = [
+  {
+    id: 'd1',
+    slug: 'smelter-yang-merampas-kemerdekaan',
+    title: 'Smelter yang Merampas Kemerdekaan',
+    subtitle: 'Kawasan industri dan warga Pa’jukukang',
+    hero: {
+      video: '',
+      poster: '/media/documentary/smelter/poster.webp',
+    },
+    description:
+      'Film tentang perluasan kawasan industri di Pa’jukukang, Bantaeng: tanah dan pesisir yang berubah menjadi Kawasan Industri Bantaeng (KIBA), sumur warga yang mengering, debu dan kebisingan, serta ruang hidup yang terus menyempit. Disusun dari rekaman drone, wawancara warga, dan dokumen perencanaan ruang.',
+    location: 'Pa’jukukang, Bantaeng, Sulawesi Selatan',
+    roles: 'Produksi dokumenter KIBA',
+    credits: [
+      { role: 'Produksi', name: 'KIBA — Balang Institute' },
+    ],
+    gallery: [
+      { src: '/media/documentary/smelter/still-1.webp', alt: 'Asap smelter di antara permukiman warga Pa’jukukang' },
+      { src: '/media/documentary/smelter/still-2.webp', alt: 'Kawasan industri nikel dan kampung di sekitarnya dari udara' },
+      { src: '/media/documentary/smelter/still-3.webp', alt: 'Lahan merah bekas penggalian di kawasan industri Bantaeng' },
+      { src: '/media/documentary/smelter/still-4.webp', alt: 'Garis pantai Pa’jukukang dan kawasan industri dari udara' },
+      { src: '/media/documentary/smelter/still-5.webp', alt: 'Warga membawa spanduk penolakan di depan gerbang perusahaan' },
+      { src: '/media/documentary/smelter/still-6.webp', alt: 'Perempuan warga Pa’jukukang berunjuk rasa membawa poster' },
+    ],
+  },
+  {
+    id: 'd2',
+    slug: 'kembali-ke-alam',
+    title: 'Kembali ke Alam',
+    subtitle: 'Pertanian Saparuddin',
+    hero: {
+      video: '',
+      poster: '/media/documentary/pertanian/poster.webp',
+    },
+    description:
+      'Kisah Saparuddin, petani Bajiminasa yang sejak 2015 meninggalkan pupuk dan pestisida kimia lalu beralih ke pertanian alami. Film mengikuti sawahnya di aliran Sungai Balantieng, pembuatan kompos bersama Muhammad Nur, hingga beras merah yang ia jual langsung ke warga. Durasi 21 menit.',
+    location: 'Bajiminasa, Bantaeng, Sulawesi Selatan',
+    roles: 'Produksi dokumenter Balang Institute',
+    credits: [
+      { role: 'Produksi', name: 'Balang Institute' },
+      { role: 'Program', name: 'GEF SGP Phase 7' },
+    ],
+    gallery: [
+      { src: '/media/documentary/pertanian/still-1.webp', alt: 'Tangan petani memisahkan bibit padi di sawah' },
+      { src: '/media/documentary/pertanian/still-2.webp', alt: 'Petani membajak sawah dengan mesin traktor' },
+      { src: '/media/documentary/pertanian/still-3.webp', alt: 'Warga menjemur gabah di halaman rumah' },
+      { src: '/media/documentary/pertanian/still-4.webp', alt: 'Terrace sawah hijau di Bajiminasa' },
+    ],
+  },
+];

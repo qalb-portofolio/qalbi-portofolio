@@ -4,14 +4,15 @@
 import { site, aboutBio, experience, tools, capabilities, education, languages } from '../data/site';
 ---
 
-<section class="about-intro"><div class="portrait">Q</div><div class="bio"><p>{aboutBio}</p><div class="glass contact-pill">{site.contacts.instagramUrl ? <a href={site.contacts.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span aria-disabled="true">Instagram</span>}<a href={`mailto:${site.contacts.email}`} class="email-link" data-email={site.contacts.email} title="Buka Gmail (fallback: aplikasi email)" aria-label={`Email ${site.contacts.email}`}>Email</a>{site.cv.url ? <a href={site.cv.url} target="_blank" rel="noopener noreferrer">{site.cv.label}</a> : <span aria-disabled="true">{site.cv.label}</span>}</div></div></section>
+<section class="about-intro"><div class="portrait"><img src={site.aboutPhoto.src} alt={site.aboutPhoto.alt} width="1200" height="1200" loading="lazy" decoding="async" /></div><div class="bio"><p>{aboutBio}</p><div class="glass contact-pill">{site.contacts.instagramUrl ? <a href={site.contacts.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span aria-disabled="true">Instagram</span>}<a href={`mailto:${site.contacts.email}`} class="email-link" data-email={site.contacts.email} title="Buka Gmail (fallback: aplikasi email)" aria-label={`Email ${site.contacts.email}`}>Email</a>{site.cv.url ? <a href={site.cv.url} target="_blank" rel="noopener noreferrer">{site.cv.label}</a> : <span aria-disabled="true">{site.cv.label}</span>}</div></div></section>
 <section class="info-grid"><article class="card experience"><h2>EXPERIENCE</h2>{experience.map(e=><div><b>{e[0]}</b><strong>{e[1]}</strong><p>{e[2]}</p></div>)}</article><div class="stack"><article class="card"><h2>TOOLS</h2><p>{tools.join(' · ')}</p></article><article class="card"><h2>EDUCATION</h2><p>{education}</p></article><article class="card"><h2>LANGUAGE</h2><p>{languages.map(l=>`${l[0]} (${l[1]})`).join(' · ')}</p></article></div><article class="card capability"><h2>CAPABILITY</h2>{capabilities.map(c=><p>{c}</p>)}</article></section>
 
 <style>
   /* Grid 2 kolom: baris 1 = foto + teks, baris 2 = contact glass di kolom KANAN (di bawah teks).
      Foto membentang baris 1–2, jadi align-self:end pada baris 2 = bottom glass sejajar bottom foto. */
   .about-intro{display:grid;grid-template-columns:1fr 2fr;grid-template-rows:auto auto;gap:40px 70px;margin:60px 0 80px}
-  .portrait{grid-column:1;grid-row:1 / span 2;background:#d5d1c7;min-height:360px;font-size:10rem;display:grid;place-items:center}
+  .portrait{grid-column:1;grid-row:1 / span 2;background:#d5d1c7;min-height:360px;font-size:10rem;display:grid;place-items:center;overflow:hidden}
+  .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
   .bio{grid-column:2;grid-row:1}
   .about-intro p{font-size:22px;line-height:1.4;max-width:650px}
   /* Ukuran/spacing/typography = link group footer (.links). Glass = tombol "Selengkapnya" Documentary (.detail-link). */

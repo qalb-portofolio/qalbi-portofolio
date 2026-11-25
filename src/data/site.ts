@@ -7,6 +7,7 @@ export const site: Site = {
   contacts: { email: 'Qalbiqadrianto@proton.me', instagram: 'Qalbi_qadrianto', instagramUrl: 'https://instagram.com/qalbi_qadrianto', linkedin: 'Qalbi Qadrianto', linkedinUrl: '', whatsapp: '+62 813 1345 229' },
   cv: { label: 'Download CV', url: 'https://example.com/qalbi-qadrianto-cv.pdf' },
   footer: { intro: 'Let’s connect, share knowledge, and build meaningful collaborations. Together, we can strengthen community voices and advance social and environmental justice.', photo: { src: '/media/footer/Footer-image.png', alt: 'Qalbi Qadrianto in the field' } },
+  aboutPhoto: { src: '/media/about/about-portrait.webp', alt: 'Qalbi Qadrianto' },
   nav: [{ label: 'HOME', href: '/' }, { label: 'ABOUT ME', href: '/about' }, { label: 'WORK', href: '/work' }, { label: 'CONTACT ME', href: '/contact' }],
 };
 

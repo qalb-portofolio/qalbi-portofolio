@@ -47,6 +47,8 @@ export interface Site {
   contacts: SiteContacts;
   cv: SiteCv;
   footer: SiteFooter;
+  /** Foto utama halaman About (kolom kiri, span 2 baris). */
+  aboutPhoto: FooterPhoto;
   nav: readonly NavItem[];
 }
 
