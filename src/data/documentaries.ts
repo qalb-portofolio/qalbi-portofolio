@@ -38,7 +38,7 @@ export const documentaries: readonly Documentary[] = [
     title: 'Kembali ke Alam',
     subtitle: 'Pertanian Saparuddin',
     hero: {
-      video: '',
+      video: 'https://youtu.be/lIXftGsdd6E',
       poster: '/media/documentary/pertanian/poster.webp',
     },
     description:
