@@ -91,7 +91,7 @@ export interface Documentary {
   gallery: readonly GalleryPhoto[];
 }
 
-/** Spec §5.6 & §9.3: satu foto utama per detail page — TIDAK ada gallery[]. */
+/** Spec §5.6 & §9.3: satu foto cover per detail page; galeri opsional. */
 export interface PhotographyItem {
   id: string;
   slug: string;
@@ -102,17 +102,19 @@ export interface PhotographyItem {
   image: string;
   caption: string;
   description: string;
+  /** Foto tambahan; dibuka sebagai lightbox saat cover diklik. */
+  gallery?: readonly GalleryPhoto[];
 }
 
 /**
- * Sumber Reels (keputusan final): hanya sumber eksternal resmi.
- * - Tidak ada local video file.
- * - Tidak ada default/fake platform: Reel yang belum punya sumber memakai
- *   `{ type: 'none' }` secara eksplisit (thumbnail jadi static fallback).
+ * Sumber Reels: platform eksternal resmi, atau file milik sendiri di
+ * `public/media/reels`. Tanpa default/fake platform: Reel yang belum punya
+ * sumber memakai `{ type: 'none' }` (thumbnail jadi static fallback).
  */
 export type ReelSource =
   | { type: 'google-drive'; url: MaybeUrl }
   | { type: 'instagram'; url: MaybeUrl }
+  | { type: 'file'; url: MaybeUrl }
   | { type: 'none' };
 
 export interface Reel {

@@ -1,7 +1,9 @@
 ---
+import { fmt, langFromPath, t } from '../i18n';
 interface Item { title: string; image: string; description: string; category: string; }
 interface Props { items: Item[]; }
 const { items } = Astro.props;
+const gs = t(langFromPath(Astro.url.pathname)).graphic;
 ---
 
 <section class="graphic-showcase" data-graphic-showcase>
@@ -15,7 +17,7 @@ const { items } = Astro.props;
           data-title={item.title}
           data-description={item.description}
           data-full={item.image}
-          aria-label={`Lihat ${item.title} ukuran penuh`}
+          aria-label={fmt(gs.viewFull,{title:item.title})}
           aria-haspopup="dialog"
           draggable="false"
         >
@@ -27,7 +29,7 @@ const { items } = Astro.props;
   </div>
 
   <div class="controls">
-    <div class="dots" role="tablist" aria-label="Pilih karya">
+    <div class="dots" role="tablist" aria-label={gs.pickWork}>
       {items.map((item, i) => (
         <button
           type="button"

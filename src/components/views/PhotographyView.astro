@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GlassNav from '../../components/GlassNav.astro';
+import type { PhotographyItem } from '../../data/types';
+import { langFromPath, pathFor, t } from '../../i18n';
+
+interface Props { item: PhotographyItem; previousSlug: string; nextSlug: string; }
+const { item, previousSlug, nextSlug } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const strings = t(lang);
+const base = pathFor('/work/photography', lang);
+const workHref = `${pathFor('/work', lang)}#photography`;
+const gallery = item.gallery ?? [];
+---
+<BaseLayout title={item.title}><article class="detail" data-reveal><div class="cover"><img src={item.image} alt={item.caption}/></div><div class="project-info"><div class="col-left"><h1 class="project-title">{item.title}</h1><p class="project-desc">{item.description}</p></div><div class="col-right"><dl class="meta"><div><dt>{strings.detail.role}</dt><dd>{item.role}</dd></div><div><dt>{strings.detail.location}</dt><dd>{item.location}</dd></div><div><dt>{lang === 'id' ? 'Tahun' : 'Year'}</dt><dd>{item.year}</dd></div></dl></div></div>{gallery.length > 0 && <div class="gallery" data-reveal-media>{gallery.map((g) => <img src={g.src} alt={g.alt} loading="lazy"/>)}</div>}</article><div class="detail-nav-wrap"><GlassNav
+  backHref={workHref}
+  prevHref={`${base}/${previousSlug}`}
+  nextHref={`${base}/${nextSlug}`}
+  backLabel={strings.backTo.photography}
+/></div></BaseLayout>
+<style>
+.detail{max-width:1100px;margin:auto}
+.detail-nav-wrap{max-width:1100px;margin:auto}
+.cover{aspect-ratio:16/8;margin:35px 0;border-radius:14px;overflow:hidden;background:#d8d4ca}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.project-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(32px,5vw,72px);align-items:start;margin:clamp(36px,5vw,60px) 0 clamp(40px,6vw,72px)}
+.col-left,.col-right{min-width:0}
+.project-title{font-size:clamp(1.75rem,3.4vw,2.75rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:0 0 clamp(14px,1.6vw,20px)}
+.project-desc{font-size:15px;line-height:1.65;max-width:46ch;margin:0;opacity:.75}
+.meta{display:grid;gap:clamp(18px,2.2vw,26px);margin:0}.meta>div{display:grid;gap:5px}
+.meta dt{font-size:13px;font-weight:600}.meta dd{margin:0;font-size:15px;line-height:1.6;opacity:.75}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gallery img{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
+@media(max-width:820px){.project-info{grid-template-columns:1fr;gap:clamp(28px,5vw,40px)}}
+@media(max-width:700px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.gallery{grid-template-columns:1fr}}
+</style>

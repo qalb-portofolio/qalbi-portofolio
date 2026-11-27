@@ -1,7 +1,8 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactSection from '../components/ContactSection.astro';
+import { t } from '../i18n';
+const strings = t('en');
 ---
-<BaseLayout title="CONTACT"><header data-reveal><h1 class="heading" data-reveal-item>CONTACT</h1><p data-reveal-item>Let's connect, share knowledge, and build meaningful collaborations.</p></header><ContactSection/></BaseLayout>
+<BaseLayout title={strings.titles.contact}><header data-reveal><h1 class="heading" data-reveal-item>{strings.titles.contact}</h1><p data-reveal-item>{strings.contact.intro}</p></header><ContactSection/></BaseLayout>
 <style>header{text-align:center;margin:35px 0 60px}header p{margin-top:30px}</style>
-

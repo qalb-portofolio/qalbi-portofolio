@@ -1,7 +1,10 @@
 ---
+import { fmt, langFromPath, t } from '../i18n';
 interface Item { title: string; subtitle?: string; image: string; poster?: string; video?: string; href: string; }
 interface Props { items: Item[]; }
 const { items } = Astro.props;
+const strings = t(langFromPath(Astro.url.pathname));
+const cs = strings.carousel;
 // Ekstrak VIDEO_ID dari berbagai format URL YouTube (watch?v=, youtu.be/, embed/).
 function youtubeId(url?: string): string {
   if (!url) return '';
@@ -15,7 +18,7 @@ function ytThumb(id: string, fallback: string): string {
 }
 ---
 <div class="doc-carousel" data-doc-carousel>
-  <div class="track" tabindex="0" aria-label="Use arrow keys to browse">
+  <div class="track" tabindex="0" aria-label={cs.browse}>
     {items.map((item, i) => {
       const ytId = youtubeId(item.video);
       const thumb = item.poster ? ytThumb(ytId, item.poster) : ytThumb(ytId, item.image);
@@ -38,16 +41,16 @@ function ytThumb(id: string, fallback: string): string {
       );
     })}
   </div>
-  <a class="detail-link glass" href={items[0]?.href} data-detail>Selengkapnya</a>
+  <a class="detail-link glass" href={items[0]?.href} data-detail>{strings.seeMore}</a>
   <div class="controls">
     <div class="nav-pill glass">
       <div class="dots">
         {items.map((_, i) => (
-          <button data-index={i} aria-label={`Slide ${i + 1}`} aria-pressed={i === 0}></button>
+          <button data-index={i} aria-label={fmt(cs.slide,{n:i+1})} aria-pressed={i === 0}></button>
         ))}
       </div>
     </div>
-    <button class="toggle-btn glass" type="button" data-toggle aria-label="Play/Pause" aria-pressed="false">
+    <button class="toggle-btn glass" type="button" data-toggle aria-label={cs.toggle} aria-pressed="false">
       <svg data-icon-play viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
       <svg data-icon-pause viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
     </button>

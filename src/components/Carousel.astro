@@ -1,7 +1,9 @@
 ---
+import { fmt, langFromPath, t } from '../i18n';
 type ReelSourcePayload =
   | { type: 'google-drive'; url: string }
   | { type: 'instagram'; url: string }
+  | { type: 'file'; url: string }
   | { type: 'none' };
 
 interface Item {
@@ -9,12 +11,15 @@ interface Item {
   image: string;
   caption?: string;
   href?: string;
-  /* Reels only: sumber eksternal eksplisit (tanpa local video file). */
+  /* Reels only: sumber eksplisit (Drive, Instagram, atau file lokal). */
   alt?: string;
   source?: ReelSourcePayload;
 }
 interface Props { items: Item[]; portrait?: boolean; minimal?: boolean; dotsOnly?: boolean; photo?: boolean; reels?: boolean; }
 const {items,portrait=false,minimal=false,dotsOnly=false,photo=false,reels=false}=Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const strings = t(lang);
+const cs = strings.carousel;
 // Mode reels: card = facade thumbnail. Tanpa caption, tanpa metadata, tanpa kontrol nav.
 const hideControls = reels || minimal || photo;
 // Google Drive: URL biasa (/file/d/ID/view atau open?id=ID) → embed /preview. Tanpa dependency.
@@ -23,16 +28,16 @@ const drivePreview=(raw:string):string=>{
   return m?`https://drive.google.com/file/d/${m[1]}/preview`:'';
 };
 ---
-<section data-carousel data-reels={reels ? '' : undefined} data-photo={photo ? '' : undefined} class:list={['carousel',{portrait,photo,reels}]} aria-label={portrait?'Reels carousel':'Photography carousel'}>
-<div class="track" tabindex="0" aria-label={reels?'Gulir horizontal untuk melihat reel':'Use arrow keys to browse'}>{items.map((item,i)=>reels?<div class="slide media reel-slide" data-reel-type={item.source?.type||'none'}>{item.source?.type==='google-drive'?<><img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/><button class="reel-toggle" type="button" aria-label={`Putar ${item.title}`} aria-pressed="false" data-drive={drivePreview(item.source.url)} hidden={!drivePreview(item.source.url)}><span class="reel-toggle-icon" aria-hidden="true"></span></button></>:item.source?.type==='instagram'?<a class="reel-link" href={item.source.url||undefined} aria-label={`Buka ${item.title} di Instagram`} target="_blank" rel="noopener noreferrer" aria-disabled={item.source.url?'false':'true'}><img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/></a>:<img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/>}</div>:<a class="slide media" href={item.href} data-caption={item.caption} aria-label={item.title}><img src={item.image} alt={item.caption} loading={i===0?'eager':'lazy'}/></a>)}</div>
-{!hideControls && <div class="controls">{!dotsOnly && <button data-prev aria-label="Previous slide">←</button>}<div class="dots">{items.map((_,i)=><button data-index={i} aria-label={`Slide ${i+1}`} aria-pressed={i===0}></button>)}</div>{!dotsOnly && <button data-next aria-label="Next slide">→</button>}</div>}
-{!minimal && !reels && <><p data-caption-output aria-live="polite">{items[0]?.caption}</p><a data-detail href={items[0]?.href} class="detail-link">Selengkapnya</a></>}
+<section data-carousel data-reels={reels ? '' : undefined} data-photo={photo ? '' : undefined} class:list={['carousel',{portrait,photo,reels}]} aria-label={reels?cs.reelsAria:cs.photoAria}>
+<div class="track" tabindex="0" aria-label={reels?cs.browseReels:cs.browse}>{items.map((item,i)=>reels?<div class="slide media reel-slide" data-reel-type={item.source?.type||'none'}>{item.source?.type==='google-drive'?<><img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/><button class="reel-toggle" type="button" aria-label={fmt(cs.playAria,{title:item.title})} aria-pressed="false" data-drive={drivePreview(item.source.url)} hidden={!drivePreview(item.source.url)}><span class="reel-toggle-icon" aria-hidden="true"></span></button></>:item.source?.type==='instagram'?<a class="reel-link" href={item.source.url||undefined} aria-label={fmt(cs.openAria,{title:item.title})} target="_blank" rel="noopener noreferrer" aria-disabled={item.source.url?'false':'true'}><img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/></a>:item.source?.type==='file'?<video class="reel-video" controls playsinline preload="metadata" poster={item.image} aria-label={item.alt||item.title}><source src={item.source.url||undefined} type="video/mp4"/></video>:<img src={item.image} alt={item.alt||item.title} loading={i===0?'eager':'lazy'}/>}</div>:<a class="slide media" href={item.href} data-caption={item.caption} aria-label={item.title}><img src={item.image} alt={item.caption} loading={i===0?'eager':'lazy'}/></a>)}</div>
+{!hideControls && <div class="controls">{!dotsOnly && <button data-prev aria-label={cs.prev}>←</button>}<div class="dots">{items.map((_,i)=><button data-index={i} aria-label={fmt(cs.slide,{n:i+1})} aria-pressed={i===0}></button>)}</div>{!dotsOnly && <button data-next aria-label={cs.next}>→</button>}</div>}
+{!minimal && !reels && <><p data-caption-output aria-live="polite">{items[0]?.caption}</p><a data-detail href={items[0]?.href} class="detail-link">{strings.seeMore}</a></>}
 </section>
 <style>.carousel{text-align:center}.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 10%;touch-action:pan-x pan-y}.track::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:3/2;background:#ddd;user-select:none}.slide img{pointer-events:none}.portrait .slide{flex-basis:calc(50% - 10px);aspect-ratio:9/16}.carousel.photo .slide{flex:0 0 70%}.controls{display:flex;justify-content:center;align-items:center;gap:25px;margin:24px 0}.controls>button{border:1px solid #ccc;border-radius:50%;width:32px;height:32px;background:transparent;cursor:pointer}.dots{display:flex;gap:9px;align-items:center}.dots button{width:8px;height:8px;border:0;border-radius:99px;background:#c4c1ba;padding:0;cursor:pointer;transition:width .4s var(--ease-out-editorial)}.dots button[aria-pressed=true]{width:32px;background:var(--ink)}[data-caption-output]{font-size:22px;line-height:1.4;max-width:620px;margin:20px auto}.detail-link{display:inline-block;border:1px solid #aaa;border-radius:99px;padding:12px 25px;font-size:13px}@media(max-width:600px){.track{padding:0 6%;gap:12px}[data-caption-output]{font-size:18px}.portrait .slide{flex-basis:calc(50% - 6px)}}
 /* Reels: card = facade thumbnail 9:16. Embed hanya di-mount saat diaktifkan. */
 .carousel.reels .slide{flex:0 0 auto;width:clamp(200px,22vw,264px);aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#e8e6e1;position:relative}
 .carousel.reels .track{padding:0 40px 8px;gap:20px}
-.carousel.reels .slide img,.carousel.reels .slide iframe,.carousel.reels .reel-link{width:100%;height:100%;display:block}
+.carousel.reels .slide img,.carousel.reels .slide iframe,.carousel.reels .slide video,.carousel.reels .reel-link{width:100%;height:100%;display:block}
 .carousel.reels .slide img{object-fit:cover}
 .carousel.reels .slide iframe{position:absolute;inset:0;border:0;background:#000}
 .carousel.reels .reel-link{color:inherit;text-decoration:none}

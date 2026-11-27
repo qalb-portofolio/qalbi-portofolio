@@ -1,11 +1,21 @@
 ---
 // Section Contact (BODY saja, tanpa layout/h1 pembungkus halaman).
 // Sumber tunggal: dipakai oleh /contact dan pengalaman kontinu di /.
-import {site,whatsappUrl} from '../data/site';
-const actions=[{label:'EMAIL',value:site.contacts.email,href:`mailto:${site.contacts.email}`,caption:'Send direct email',email:true},{label:'WHATSAPP & PHONE',value:site.contacts.whatsapp,href:whatsappUrl(site.contacts.whatsapp),caption:'Chat on WhatsApp'},{label:'INSTAGRAM',value:site.contacts.instagram,href:site.contacts.instagramUrl,caption:'Direct Message'},{label:'LINKED IN',value:site.contacts.linkedin,href:site.contacts.linkedinUrl,caption:'Professional Network'}];
+import { getSite, whatsappUrl } from '../data/site';
+import { langFromPath, t } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const strings = t(lang);
+const c = strings.contact;
+const site = getSite(lang);
+const actions = [
+  { label: c.labels.email, value: site.contacts.email, href: `mailto:${site.contacts.email}`, caption: c.captions.email, email: true },
+  { label: c.labels.whatsapp, value: site.contacts.whatsapp, href: whatsappUrl(site.contacts.whatsapp), caption: c.captions.whatsapp },
+  { label: c.labels.instagram, value: site.contacts.instagram, href: site.contacts.instagramUrl, caption: c.captions.instagram },
+  { label: c.labels.linkedin, value: site.contacts.linkedin, href: site.contacts.linkedinUrl, caption: c.captions.linkedin },
+];
 ---
 
-<section class="card contact" data-contact-section><div><h2>Get in touch</h2><p>Terbuka untuk kolaborasi pembuatan film dokumenter, riset partisipatif lingkungan, pemetaan wilayah kelola rakyat, maupun diskusi advokasi keadilan sosial.</p><div class="actions">{actions.map(a=>a.href?<a href={a.href} target="_blank" rel="noopener noreferrer" class={a.email?'email-link':undefined} data-email={a.email?site.contacts.email:undefined}><strong>{a.label} ↗</strong><span>{a.value}</span><small>{a.caption}</small></a>:<div aria-disabled="true"><strong>{a.label}</strong><span>{a.value}</span><small>URL belum tersedia</small></div>)}</div></div><aside><h3>BASED IN</h3><p>{site.location}</p><h3>FIELD AVAILABILITY</h3><p>Bersedia untuk penugasan lapangan dokumenter dan advokasi seluruh wilayah Indonesia</p><h3>CURRICULUM VITAE</h3>{site.cv.url?<a href={site.cv.url} target="_blank" rel="noopener noreferrer">View / Download CV ↗</a>:<button disabled>CV belum tersedia</button>}</aside></section>
+<section class="card contact" data-contact-section><div><h2>{c.heading}</h2><p>{c.body}</p><div class="actions">{actions.map(a=>a.href?<a href={a.href} target="_blank" rel="noopener noreferrer" class={a.email?'email-link':undefined} data-email={a.email?site.contacts.email:undefined}><strong>{a.label} ↗</strong><span>{a.value}</span><small>{a.caption}</small></a>:<div aria-disabled="true"><strong>{a.label}</strong><span>{a.value}</span><small>{c.urlEmpty}</small></div>)}</div></div><aside><h3>{c.basedIn}</h3><p>{site.location}</p><h3>{c.availability}</h3><p>{c.availabilityText}</p><h3>{c.cv}</h3>{site.cv.url?<a href={site.cv.url} target="_blank" rel="noopener noreferrer">{c.cvLink} ↗</a>:<button disabled>{c.cvEmpty}</button>}</aside></section>
 
 <script>
   import { bindEmailLinks } from '../lib/gmailCompose';

@@ -1,0 +1,17 @@
+---
+import GraphicProjectView from '../../../../../components/views/GraphicProjectView.astro';
+import { graphicProjectPaths } from '../../../../../lib/staticPaths';
+import type { GraphicDesignItem } from '../../../../../data/types';
+
+export const getStaticPaths = () => graphicProjectPaths('id');
+
+interface Props {
+  item: GraphicDesignItem;
+  previousSlug: string;
+  nextSlug: string;
+  position: string;
+  catSlug: string;
+}
+const { item, previousSlug, nextSlug, position, catSlug } = Astro.props;
+---
+<GraphicProjectView item={item} previousSlug={previousSlug} nextSlug={nextSlug} position={position} catSlug={catSlug} />

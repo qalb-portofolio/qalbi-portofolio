@@ -1,0 +1,11 @@
+---
+import DocumentaryView from '../../../../components/views/DocumentaryView.astro';
+import { documentaryPaths } from '../../../../lib/staticPaths';
+import type { Documentary } from '../../../../data/types';
+
+export const getStaticPaths = () => documentaryPaths('id');
+
+interface Props { item: Documentary; previousSlug: string; nextSlug: string; }
+const { item, previousSlug, nextSlug } = Astro.props;
+---
+<DocumentaryView item={item} previousSlug={previousSlug} nextSlug={nextSlug} />

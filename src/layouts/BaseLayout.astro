@@ -6,8 +6,11 @@ import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
 import BackLink from '../components/BackLink.astro';
 import { isChapterRoute } from '../data/chapters';
+import { langFromPath, logicalPath, pathFor, t } from '../i18n';
 interface Props { title: string; hideBackLink?: boolean; } const { title, hideBackLink = false } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const lang = langFromPath(Astro.url.pathname);
+const strings = t(lang);
+const path = (logicalPath(Astro.url.pathname).replace(/\/$/, '') || '/');
 const parent = path.startsWith('/work/') ? '/work' : '/';
 const showBack = path !== '/';
 const chapterRoute = isChapterRoute(path);
@@ -36,10 +39,11 @@ const slideY = {
   },
 };
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content="Portfolio Qalbi Qadrianto"/><title>{title} — Qalbi Qadrianto</title><ClientRouter/></head><body><Navbar transition:persist/><main class="page" transition:animate={slideY}><slot/>{showBack && !hideBackLink && <div class="global-back"><BackLink href={parent} label="Back" /></div>}</main>{showFooter && <Footer/>}<Lightbox transition:persist/>
+<!doctype html><html lang={lang}><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content={strings.siteDescription}/><title>{title} — Qalbi Qadrianto</title><ClientRouter/></head><body><Navbar/><main class="page" transition:animate={slideY}><slot/>{showBack && !hideBackLink && <div class="global-back"><BackLink href={pathFor(parent, lang)} label={strings.back} /></div>}</main>{showFooter && <Footer/>}<Lightbox/>
 {chapterRoute && <script>
   import { navigate } from 'astro:transitions/client';
   import { chapterNeighbor, isChapterRoute } from '../data/chapters';
+  import { langFromPath, logicalPath, pathFor } from '../i18n';
 
   // Boundary scroll navigation: behaves like a normal page until the user
   // keeps scrolling past the very top / bottom. Passive listeners only —
@@ -48,7 +52,7 @@ const slideY = {
   const THRESHOLD = 90;    // accumulated px of overscroll intent (fast trigger)
   const FAST = 32;         // a single deliberate flick passes immediately
   const ARM_IDLE = 200;    // ms of quiet before a new gesture can arm
-  const norm = (p: string) => p.replace(/\/+$/, '') || '/';
+  const norm = (p: string) => logicalPath(p).replace(/\/+$/, '') || '/';
 
   function setup() {
     const html = document.documentElement;
@@ -78,7 +82,7 @@ const slideY = {
       locked = true;
       accum = 0;
       html.dataset.nav = dir;
-      navigate(target, { history: 'push' }).finally(() => {
+      navigate(pathFor(target, langFromPath(location.pathname)), { history: 'push' }).finally(() => {
         locked = false;
       });
     }

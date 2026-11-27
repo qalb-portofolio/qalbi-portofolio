@@ -1,0 +1,16 @@
+---
+import GraphicCategoryView from '../../../../components/views/GraphicCategoryView.astro';
+import { graphicCategoryPaths } from '../../../../lib/staticPaths';
+import type { GraphicCategoryCard, GraphicDesignItem } from '../../../../data/types';
+
+export const getStaticPaths = () => graphicCategoryPaths('id');
+
+interface Props {
+  card: GraphicCategoryCard;
+  items: readonly GraphicDesignItem[];
+  previousSlug: string;
+  nextSlug: string;
+}
+const { card, items, previousSlug, nextSlug } = Astro.props;
+---
+<GraphicCategoryView card={card} items={items} previousSlug={previousSlug} nextSlug={nextSlug} />

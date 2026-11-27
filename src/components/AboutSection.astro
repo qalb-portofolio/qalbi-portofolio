@@ -1,11 +1,17 @@
 ---
 // Section About (BODY saja, tanpa layout/h1 pembungkus halaman).
 // Sumber tunggal: dipakai oleh /about dan pengalaman kontinu di /.
-import { site, aboutBio, experience, tools, capabilities, education, languages } from '../data/site';
+import { getSite, getAbout } from '../data/site';
+import { langFromPath, t } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const strings = t(lang);
+const site = getSite(lang);
+const { bio: aboutBio, experience, tools, capabilities, education, languages } = getAbout(lang);
+const a = strings.about;
 ---
 
-<section class="about-intro"><div class="portrait"><img src={site.aboutPhoto.src} alt={site.aboutPhoto.alt} width="1200" height="1200" loading="lazy" decoding="async" /></div><div class="bio"><p>{aboutBio}</p><div class="glass contact-pill">{site.contacts.instagramUrl ? <a href={site.contacts.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span aria-disabled="true">Instagram</span>}<a href={`mailto:${site.contacts.email}`} class="email-link" data-email={site.contacts.email} title="Buka Gmail (fallback: aplikasi email)" aria-label={`Email ${site.contacts.email}`}>Email</a>{site.cv.url ? <a href={site.cv.url} target="_blank" rel="noopener noreferrer">{site.cv.label}</a> : <span aria-disabled="true">{site.cv.label}</span>}</div></div></section>
-<section class="info-grid"><article class="card experience"><h2>EXPERIENCE</h2>{experience.map(e=><div><b>{e[0]}</b><strong>{e[1]}</strong><p>{e[2]}</p></div>)}</article><div class="stack"><article class="card"><h2>TOOLS</h2><p>{tools.join(' · ')}</p></article><article class="card"><h2>EDUCATION</h2><p>{education}</p></article><article class="card"><h2>LANGUAGE</h2><p>{languages.map(l=>`${l[0]} (${l[1]})`).join(' · ')}</p></article></div><article class="card capability"><h2>CAPABILITY</h2>{capabilities.map(c=><p>{c}</p>)}</article></section>
+<section class="about-intro"><div class="portrait"><img src={site.aboutPhoto.src} alt={site.aboutPhoto.alt} width="1200" height="1200" loading="lazy" decoding="async" /></div><div class="bio"><p>{aboutBio}</p><div class="glass contact-pill">{site.contacts.instagramUrl ? <a href={site.contacts.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span aria-disabled="true">Instagram</span>}<a href={`mailto:${site.contacts.email}`} class="email-link" data-email={site.contacts.email} title={a.emailTitle} aria-label={`Email ${site.contacts.email}`}>Email</a>{site.cv.url ? <a href={site.cv.url} target="_blank" rel="noopener noreferrer">{site.cv.label}</a> : <span aria-disabled="true">{site.cv.label}</span>}</div></div></section>
+<section class="info-grid"><article class="card experience"><h2>{a.experience}</h2>{experience.map(e=><div><b>{e.period}</b><strong>{e.org}</strong><p>{e.role}</p></div>)}</article><div class="stack"><article class="card"><h2>{a.tools}</h2><p>{tools.join(' · ')}</p></article><article class="card"><h2>{a.education}</h2><p>{education}</p></article><article class="card"><h2>{a.language}</h2><p>{languages.map(l=>`${l[0]} (${l[1]})`).join(' · ')}</p></article></div><article class="card capability"><h2>{a.capability}</h2>{capabilities.map(c=><p>{c}</p>)}</article></section>
 
 <style>
   /* Grid 2 kolom: baris 1 = foto + teks, baris 2 = contact glass di kolom KANAN (di bawah teks).

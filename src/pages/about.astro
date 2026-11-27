@@ -1,6 +1,7 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutSection from '../components/AboutSection.astro';
+import { t } from '../i18n';
+const strings = t('en');
 ---
-<BaseLayout title="About me"><header data-reveal><h1 class="heading" data-reveal-item>About me</h1></header><AboutSection/></BaseLayout>
-
+<BaseLayout title={strings.titles.about}><header data-reveal><h1 class="heading" data-reveal-item>{strings.titles.about}</h1></header><AboutSection/></BaseLayout>

@@ -1,75 +1,174 @@
-import type { GraphicDesignData } from './types';
+import type { GraphicDesignData, GraphicDesignItem } from './types';
+import { asset, tr, type Lang, type L10n } from '../i18n';
 
-// Data DUMMY repo. Field konten detail (guidelineImage/philosophy/logoImage/
-// brandName/meta) bersifat OPSIONAL — halaman detail merender kondisional dan
-// TIDAK mengarang konten bila field tidak ada. Ganti lewat admin.
-const items = (
-  kind: string,
+// Placeholder graphic-design catalogue. Detail fields stay optional so the
+// project page renders only what exists. Replace with real work.
+interface RawItem {
+  id: string;
+  title: L10n;
+  year: string;
+  description: L10n;
+  role: L10n;
+  image: string;
+  slug: string;
+  brandName?: L10n;
+  meta?: L10n;
+  philosophy?: L10n;
+  guidelineImage?: { src: string; alt: L10n; ratio?: string };
+  logoImage?: { src: string; alt: L10n };
+}
+
+/** Build placeholder items whose titles follow the section name per language. */
+const make = (
+  key: string,
   count: number,
   dir: string,
-  /* Konten detail contoh: hanya project pertama yang diisi lengkap, sisanya
-   * minimal — membuktikan halaman detail tetap benar saat sebagian field kosong. */
-  enrich?: (i: number) => Partial<{slug: string; guidelineImage: any; philosophy: string; logoImage: any; brandName: string; meta: string}>,
-) =>
-  Array.from({length: count}, (_, i) => ({
-    id: `${kind}-${i}`,
-    title: `${kind} ${String(i + 1).padStart(2, '0')}`,
-    year: '2024',
-    role: 'Visual Designer',
-    description: 'Dummy campaign material for community communication.',
-    image: `/media/${dir}/${kind.toLowerCase()}-${i + 1}.svg`,
-    slug: `${kind.toLowerCase()}-${String(i + 1).padStart(2, '0')}`,
-    ...(enrich ? enrich(i) : {}),
-  }));
+  titleEn: string,
+  titleId: string
+): RawItem[] =>
+  Array.from({ length: count }, (_, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    return {
+      id: `${key}-${i}`,
+      title: { en: `${titleEn} ${n}`, id: `${titleId} ${n}` },
+      year: '2024',
+      role: { en: 'Visual Designer', id: 'Desainer Visual' },
+      description: {
+        en: 'Campaign material for community communication.',
+        id: 'Materi kampanye untuk komunikasi komunitas.',
+      },
+      image: `/media/${dir}/${key.toLowerCase()}-${i + 1}.svg`,
+      slug: `${key.toLowerCase()}-${n}`,
+    };
+  });
 
-const logos = items('Identity', 6, 'identity', i => ({
-  brandName: i === 0 ? 'Dummy Brand — Identity 01' : `Dummy Organization ${String(i + 1).padStart(2, '0')}`,
-  meta: 'Logo / Identity',
-  philosophy: i === 0
-    ? 'Dummy concept note. The mark is drawn from agricultural contours and the idea of shared ground, forming a simple shape that stays legible at small sizes. Content is placeholder and will be replaced through the admin.'
-    : undefined,
-  guidelineImage: i === 0
-    ? {src: '/media/identity/identity-2.svg', alt: 'Logo guideline — Identity 01', ratio: '3 / 2'}
-    : undefined,
-  logoImage: i === 0 ? {src: '/media/identity/identity-1.svg', alt: 'Dummy primary logo'} : undefined,
-}));
-const posters = items('Poster', 5, 'posters');
-const socialMedia = items('Social', 12, 'social');
+const logos: RawItem[] = make('Identity', 6, 'identity', 'Identity', 'Identitas').map(
+  (item, i) => ({
+    ...item,
+    brandName:
+      i === 0
+        ? { en: 'Placeholder Brand — Identity 01', id: 'Merek Contoh — Identitas 01' }
+        : {
+            en: `Placeholder Organization ${String(i + 1).padStart(2, '0')}`,
+            id: `Organisasi Contoh ${String(i + 1).padStart(2, '0')}`,
+          },
+    meta: { en: 'Logo / Identity', id: 'Logo / Identitas' },
+    philosophy:
+      i === 0
+        ? {
+            en: 'Placeholder concept note. The mark is drawn from agricultural contours and the idea of shared ground, forming a simple shape that stays legible at small sizes. Replace with the real identity rationale.',
+            id: 'Catatan konsep contoh. Tanda dibentuk dari kontur pertanian dan gagasan tanah bersama, menghasilkan bentuk sederhana yang tetap terbaca di ukuran kecil. Ganti dengan alasan identitas yang sebenarnya.',
+          }
+        : undefined,
+    guidelineImage:
+      i === 0
+        ? {
+            src: '/media/identity/identity-2.svg',
+            alt: { en: 'Logo guideline — Identity 01', id: 'Panduan logo — Identitas 01' },
+            ratio: '3 / 2',
+          }
+        : undefined,
+    logoImage:
+      i === 0
+        ? { src: '/media/identity/identity-1.svg', alt: { en: 'Primary logo', id: 'Logo utama' } }
+        : undefined,
+  })
+);
 
-export const graphicDesign: GraphicDesignData = {
-  logos,
-  posters,
-  socialMedia,
-  // Rendering seksi mengikuti urutan array ini — tambah entri = tambah seksi.
-  sections: [
-    { label: 'Logo / Identity', items: logos },
-    { label: 'Poster', items: posters },
-    { label: 'Social Media', items: socialMedia },
-  ],
-  // Urutan kategori showcase lintas kategori di /work.
-  showcaseCategories: [
-    { key: 'logos', label: 'Logo / Identity' },
-    { key: 'posters', label: 'Poster' },
-    { key: 'socialMedia', label: 'Social Media' },
-  ],
-  // Kartu kategori di /work → halaman GALERI kategori (bukan detail project).
-  // Kartu ini hanya membawa header galeri; isi presentasi ada per-project.
-  categoryCards: [
-    {
-      key: 'logos', label: 'Logo / Identity', slug: 'logo', count: logos.length,
-      eyebrow: 'Graphic Design',
-      intro: 'Identity system for community-based organizations — mark, colour and typographic voice.',
-    },
-    {
-      key: 'posters', label: 'Poster', slug: 'poster', count: posters.length,
-      eyebrow: 'Graphic Design',
-      intro: 'Campaign posters built on a strict type grid and a restrained palette.',
-    },
-    {
-      key: 'socialMedia', label: 'Social Media', slug: 'social-media', count: socialMedia.length,
-      eyebrow: 'Graphic Design',
-      intro: 'A reusable social template kit for community communication.',
-    },
-  ],
+const posters: RawItem[] = make('Poster', 5, 'posters', 'Poster', 'Poster');
+const socialMedia: RawItem[] = make('Social', 12, 'social', 'Social', 'Media Sosial');
+
+const labels = {
+  logos: { en: 'Logo / Identity', id: 'Logo / Identitas' },
+  posters: { en: 'Poster', id: 'Poster' },
+  socialMedia: { en: 'Social Media', id: 'Media Sosial' },
 };
 
+const cardIntros: Record<'logos' | 'posters' | 'socialMedia', L10n> = {
+  logos: {
+    en: 'Identity system for community-based organizations — mark, colour and typographic voice.',
+    id: 'Sistem identitas untuk organisasi berbasis komunitas — tanda, warna, dan suara tipografi.',
+  },
+  posters: {
+    en: 'Campaign posters built on a strict type grid and a restrained palette.',
+    id: 'Poster kampanye dengan grid tipografi ketat dan palet terbatas.',
+  },
+  socialMedia: {
+    en: 'A reusable social template kit for community communication.',
+    id: 'Perangkat templat media sosial yang bisa dipakai ulang untuk komunikasi komunitas.',
+  },
+};
+
+function localize(item: RawItem, lang: Lang): GraphicDesignItem {
+  return {
+    id: item.id,
+    title: tr(item.title, lang),
+    year: item.year,
+    description: tr(item.description, lang),
+    role: tr(item.role, lang),
+    image: asset(item.image),
+    slug: item.slug,
+    brandName: item.brandName ? tr(item.brandName, lang) : undefined,
+    meta: item.meta ? tr(item.meta, lang) : undefined,
+    philosophy: item.philosophy ? tr(item.philosophy, lang) : undefined,
+    guidelineImage: item.guidelineImage
+      ? {
+          src: asset(item.guidelineImage.src),
+          alt: tr(item.guidelineImage.alt, lang),
+          ratio: item.guidelineImage.ratio,
+        }
+      : undefined,
+    logoImage: item.logoImage
+      ? { src: asset(item.logoImage.src), alt: tr(item.logoImage.alt, lang) }
+      : undefined,
+  };
+}
+
+export function getGraphicDesign(lang: Lang): GraphicDesignData {
+  const localLogos = logos.map((i) => localize(i, lang));
+  const localPosters = posters.map((i) => localize(i, lang));
+  const localSocial = socialMedia.map((i) => localize(i, lang));
+  const eyebrow = lang === 'en' ? 'Graphic Design' : 'Desain Grafis';
+
+  return {
+    logos: localLogos,
+    posters: localPosters,
+    socialMedia: localSocial,
+    sections: [
+      { label: tr(labels.logos, lang), items: localLogos },
+      { label: tr(labels.posters, lang), items: localPosters },
+      { label: tr(labels.socialMedia, lang), items: localSocial },
+    ],
+    showcaseCategories: [
+      { key: 'logos', label: tr(labels.logos, lang) },
+      { key: 'posters', label: tr(labels.posters, lang) },
+      { key: 'socialMedia', label: tr(labels.socialMedia, lang) },
+    ],
+    categoryCards: [
+      {
+        key: 'logos',
+        label: tr(labels.logos, lang),
+        slug: 'logo',
+        count: localLogos.length,
+        eyebrow,
+        intro: tr(cardIntros.logos, lang),
+      },
+      {
+        key: 'posters',
+        label: tr(labels.posters, lang),
+        slug: 'poster',
+        count: localPosters.length,
+        eyebrow,
+        intro: tr(cardIntros.posters, lang),
+      },
+      {
+        key: 'socialMedia',
+        label: tr(labels.socialMedia, lang),
+        slug: 'social-media',
+        count: localSocial.length,
+        eyebrow,
+        intro: tr(cardIntros.socialMedia, lang),
+      },
+    ],
+  };
+}

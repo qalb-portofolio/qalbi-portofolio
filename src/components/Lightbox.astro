@@ -1,4 +1,8 @@
-<dialog id="media-lightbox" aria-label="Image preview"><button type="button" aria-label="Close image preview">×</button><img alt=""/><p></p></dialog>
+---
+import { langFromPath, t } from '../i18n';
+const strings = t(langFromPath(Astro.url.pathname)).lightbox;
+---
+<dialog id="media-lightbox" aria-label={strings.aria}><button type="button" aria-label={strings.close}>×</button><img alt=""/><p></p></dialog>
 <style>dialog{background:#111110ed;color:white;border:0;border-radius:14px;padding:50px 24px 24px;max-width:94vw;max-height:94vh}dialog::backdrop{background:#000b}img{display:block;max-width:85vw;max-height:72vh;object-fit:contain;margin:auto}button{position:absolute;right:14px;top:8px;color:white;background:none;border:0;font-size:32px;cursor:pointer}p{max-width:750px;line-height:1.5;margin:20px auto 0}</style>
 <script>
 function initLightbox(){const dialog=document.querySelector<HTMLDialogElement>('#media-lightbox');if(!dialog||dialog.dataset.ready)return;dialog.dataset.ready='true';let opener:HTMLElement|null=null;document.addEventListener('click',event=>{const link=(event.target as Element)?.closest?.('[data-lightbox]') as HTMLElement|null;if(!link)return;event.preventDefault();opener=link;const image=dialog.querySelector('img')!;image.src=link.dataset.src||(link as HTMLAnchorElement).href;image.alt=link.querySelector('img')?.alt||'';dialog.querySelector('p')!.textContent=link.dataset.description||image.alt;dialog.showModal();});dialog.querySelector('button')!.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});dialog.addEventListener('close',()=>opener?.focus());}

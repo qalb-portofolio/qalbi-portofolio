@@ -1,10 +1,13 @@
 ---
+import { fmt, langFromPath, t } from '../i18n';
 interface Item { title: string; image: string; description?: string; }
 interface Props { items: Item[]; label?: string; }
 const { items, label } = Astro.props;
+const strings = t(langFromPath(Astro.url.pathname));
+const gs = strings.graphic;
 ---
-<div data-gcarousel class="gcarousel" aria-label={label || 'Graphic design carousel'}>
-  <div class="gtrack" tabindex="0" aria-label="Use arrow keys to browse, or swipe">
+<div data-gcarousel class="gcarousel" aria-label={label || gs.carouselAria}>
+  <div class="gtrack" tabindex="0" aria-label={gs.carouselBrowse}>
     {items.map((item, i) => (
       <a
         class="gslide media"
@@ -21,7 +24,7 @@ const { items, label } = Astro.props;
   <p class="gcaption" data-gcaption aria-live="polite">{items[0]?.title}</p>
   <div class="gdots">
     {items.map((_, i) => (
-      <button data-gindex={i} aria-label={`Slide ${i + 1}`} aria-pressed={i === 0}></button>
+      <button data-gindex={i} aria-label={fmt(strings.carousel.slide,{n:i+1})} aria-pressed={i === 0}></button>
     ))}
   </div>
 </div>

@@ -1,18 +1,21 @@
 ---
 import type { GraphicCategoryCard } from '../data/types';
+import { langFromPath, pathFor } from '../i18n';
 interface Props {
   cards: readonly GraphicCategoryCard[];
   /** Gambar cover per kategori, di-key berdasarkan `card.key`. */
   thumbs: Record<string, {src: string; alt: string}>;
 }
 const { cards, thumbs } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const categoryBase = pathFor('/work/graphic-design', lang);
 ---
 
 <section class="graphic-categories">
   <ul class="cards">
     {cards.map((card) => (
       <li>
-        <a class="gcard" href={`/work/graphic-design/${card.slug}`}>
+        <a class="gcard" href={`${categoryBase}/${card.slug}`}>
           <span class="thumb">
             {thumbs[card.key] && <img src={thumbs[card.key].src} alt={thumbs[card.key].alt} loading="lazy" decoding="async" />}
           </span>

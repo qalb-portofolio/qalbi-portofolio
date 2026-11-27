@@ -27,10 +27,12 @@ interface Props {
   prevLabel?: string;
   nextLabel?: string;
 }
-const {backHref, prevHref, nextHref, backLabel = 'Back to gallery', prevLabel = 'Previous project', nextLabel = 'Next project'} = Astro.props;
+import { langFromPath, t } from '../i18n';
+const navStrings = t(langFromPath(Astro.url.pathname)).projectNav;
+const {backHref, prevHref, nextHref, backLabel = navStrings.backToGallery, prevLabel = navStrings.previous, nextLabel = navStrings.next} = Astro.props;
 ---
 
-<nav class="glass-nav" aria-label="Project navigation">
+<nav class="glass-nav" aria-label={navStrings.aria}>
   <a class="gbtn" href={backHref} aria-label={backLabel}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>

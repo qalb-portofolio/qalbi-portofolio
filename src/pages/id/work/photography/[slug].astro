@@ -1,0 +1,11 @@
+---
+import PhotographyView from '../../../../components/views/PhotographyView.astro';
+import { photographyPaths } from '../../../../lib/staticPaths';
+import type { PhotographyItem } from '../../../../data/types';
+
+export const getStaticPaths = () => photographyPaths('id');
+
+interface Props { item: PhotographyItem; previousSlug: string; nextSlug: string; }
+const { item, previousSlug, nextSlug } = Astro.props;
+---
+<PhotographyView item={item} previousSlug={previousSlug} nextSlug={nextSlug} />

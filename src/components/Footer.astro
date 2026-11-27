@@ -1,11 +1,15 @@
 ---
-import { site, activeNav } from '../data/site';
+import { getSite, activeNav } from '../data/site';
+import { langFromPath, t } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const site = getSite(lang);
+const strings = t(lang);
 const photoAvailable = true;
 const introLead = 'Let’s connect, share knowledge, and build meaningful collaborations.';
 const hasIntroLead = site.footer.intro.startsWith(introLead);
 ---
 <footer data-reveal>
-<div class="intro"><p>{hasIntroLead ? <><strong>{introLead}</strong>{site.footer.intro.slice(introLead.length)}</> : site.footer.intro}</p><nav aria-label="Footer navigation">{site.nav.map(n=><a href={n.href} aria-current={activeNav(Astro.url.pathname,n.href) ? 'page' : undefined}>{n.label.toLowerCase()}</a>)}</nav>
+<div class="intro"><p>{hasIntroLead ? <><strong>{introLead}</strong>{site.footer.intro.slice(introLead.length)}</> : site.footer.intro}</p><nav aria-label={strings.footerNavAria}>{site.nav.map(n=><a href={n.href} aria-current={activeNav(Astro.url.pathname,n.href) ? 'page' : undefined}>{n.label.toLowerCase()}</a>)}</nav>
 <div class="glass links">
 {site.contacts.instagramUrl ? <a href={site.contacts.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span aria-disabled="true">Instagram</span>}
 <a href={`mailto:${site.contacts.email}`} class="email-link" data-email={site.contacts.email}>Email</a>
@@ -13,7 +17,7 @@ const hasIntroLead = site.footer.intro.startsWith(introLead);
 </div>
 </div>
 <div class="bottom">
-{photoAvailable ? <img src={site.footer.photo.src} alt={site.footer.photo.alt} /> : <div class="missing">Foto footer asli belum tersedia</div>}
+{photoAvailable ? <img src={site.footer.photo.src} alt={site.footer.photo.alt} /> : <div class="missing">{strings.footerPhotoMissing}</div>}
 </div><div class="line"></div>
 </footer>
 <script>
